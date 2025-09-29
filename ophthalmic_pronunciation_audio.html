@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ophthalmic Antihistamines — Pronunciation with Audio</title>
+<style>
+  body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; margin: 24px; }
+  h1 { font-size: 1.6rem; margin-bottom: 0.25rem; }
+  .sub { color: #666; margin-bottom: 1rem; }
+  .panel { border: 1px solid #ddd; border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+  .row { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid #f0f0f0; }
+  .row:last-child { border-bottom: none; }
+  .name { font-weight: 600; }
+  .pron { color: #333; margin-top: 2px; }
+  button { padding: 8px 12px; border-radius: 8px; border: 1px solid #ccc; cursor: pointer; background: #fff; }
+  button:hover { background: #f5f5f5; }
+  .controls { margin: 12px 0 16px 0; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  select, input[type=range] { padding: 6px; }
+  .small { color: #666; font-size: 0.9rem; }
+</style>
+</head>
+<body>
+  <h1>Ophthalmic Antihistamines — Pronunciation</h1>
+  <div class="sub">Click “Listen” to hear each term. Uses your browser’s built‑in text‑to‑speech (works best in Chrome/Edge/Safari).</div>
+  <div class="controls">
+    <label>Voice: <select id="voice"></select></label>
+    <label>Rate: <input id="rate" type="range" min="0.6" max="1.4" step="0.05" value="0.95"></label>
+    <label>Pitch: <input id="pitch" type="range" min="0.6" max="1.4" step="0.05" value="1.0"></label>
+    <button id="stop">Stop</button>
+  </div>
+  <div class="panel" id="list"></div>
+  <p class="small">Key: Capital letters mark primary stress (e.g., <strong>PAT</strong>). “Say it like” reflects U.S. pronunciation conventions.</p>
+
+<script>
+const terms = [{"generic": "Olopatadine", "brands": ["Pataday"], "say": "oh-loh-PAT-uh-deen", "ipa": "\u02cco\u028a.lo\u028a\u02c8p\u00e6t.\u0259.di\u02d0n"}, {"generic": "Alcaftadine", "brands": ["Lastacaft"], "say": "al-KAF-tuh-deen", "ipa": "\u00e6l\u02c8k\u00e6f.t\u0259.di\u02d0n"}, {"generic": "Bepotastine", "brands": ["Bepreve"], "say": "beh-poh-TAS-teen", "ipa": "\u02ccb\u025b.po\u028a\u02c8t\u00e6s.ti\u02d0n"}, {"generic": "Azelastine", "brands": [], "say": "ay-ZEL-uh-steen", "ipa": "e\u026a\u02c8z\u025bl.\u0259.sti\u02d0n"}, {"generic": "Cetirizine", "brands": ["Zerviate"], "say": "seh-TEER-ih-zeen", "ipa": "s\u026a\u02c8t\u026ar.\u026a.zi\u02d0n"}, {"generic": "Ketotifen", "brands": ["Alaway", "Zaditor"], "say": "kee-TOE-tih-fen", "ipa": "ki\u02d0\u02c8to\u028a.t\u026a.f\u025bn"}];
+
+const voiceSel = document.getElementById('voice');
+const rateEl = document.getElementById('rate');
+const pitchEl = document.getElementById('pitch');
+const stopBtn = document.getElementById('stop');
+const list = document.getElementById('list');
+
+function populateVoices() {
+  const voices = speechSynthesis.getVoices().filter(v => v.lang.startsWith('en'));
+  voiceSel.innerHTML = "";
+  voices.forEach((v, i) => {
+    const opt = document.createElement('option');
+    opt.value = v.name;
+    opt.textContent = v.name + " (" + v.lang + ")";
+    voiceSel.appendChild(opt);
+  });
+  // Try to select a calm US voice by default
+  const preferred = voices.find(v => /US|en-US/.test(v.lang)) || voices[0];
+  if (preferred) voiceSel.value = preferred.name;
+}
+
+speechSynthesis.onvoiceschanged = populateVoices;
+populateVoices();
+
+function speak(text) {
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  const voice = speechSynthesis.getVoices().find(v => v.name === voiceSel.value);
+  if (voice) u.voice = voice;
+  u.rate = parseFloat(rateEl.value);
+  u.pitch = parseFloat(pitchEl.value);
+  u.lang = voice && voice.lang ? voice.lang : 'en-US';
+  speechSynthesis.speak(u);
+}
+
+stopBtn.addEventListener('click', () => speechSynthesis.cancel());
+
+function renderRow(t) {
+  const row = document.createElement('div');
+  row.className = 'row';
+  const left = document.createElement('div');
+  const name = document.createElement('div');
+  const brands = t.brands && t.brands.length ? " (" + t.brands.join(", ") + ")" : "";
+  name.className = 'name';
+  name.textContent = t.generic + brands;
+  const pron = document.createElement('div');
+  pron.className = 'pron';
+  pron.textContent = 'Say it like: ' + t.say + '    |    IPA: /' + t.ipa + '/';
+  left.appendChild(name);
+  left.appendChild(pron);
+  const btn = document.createElement('button');
+  btn.textContent = '▶ Listen';
+  btn.addEventListener('click', () => {
+    const phrase = `${t.generic}${brands ? " (" + t.brands.join(", ") + ")" : ""}. Say it like: ${t.say}.`;
+    speak(phrase);
+  });
+  row.appendChild(left);
+  row.appendChild(btn);
+  return row;
+}
+
+terms.forEach(t => list.appendChild(renderRow(t)));
+</script>
+</body>
+</html>
